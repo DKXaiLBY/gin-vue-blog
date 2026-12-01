@@ -180,14 +180,16 @@ jobs:
 
       - name: Smoke test server image
         run: |
-          docker run -d --name gvb-redis redis:7.0-alpine
-          redis_ip=$(docker inspect -f '{{.NetworkSettings.IPAddress}}' gvb-redis)
+          # 两个容器放进同一个自定义网络, 直接用容器名当地址(Docker 自带的 DNS 能解析)。
+          # 不能用 docker inspect 取 .NetworkSettings.IPAddress: 新版 Docker 的 inspect 输出里已经没有这个字段, 模板直接报错
+          docker network create gvb-ci
+          docker run -d --name gvb-redis --network gvb-ci redis:7.0-alpine
           # 用 sqlite 起, 不依赖 MySQL 容器
           # config.docker.yml 是 release 模式, 必须注入签名密钥, 否则启动就被拒绝 (S1)
-          docker run -d --name gvb-server -p 8765:8765 \
+          docker run -d --name gvb-server --network gvb-ci -p 8765:8765 \
             -e SERVER_DBTYPE=sqlite -e SQLITE_DSN=/tmp/gvb-ci.db \
             -e JWT_SECRET=ci-only-jwt-secret -e SESSION_SALT=ci-only-session-salt \
-            -e REDIS_ADDR="$redis_ip:6379" gvb-server:ci
+            -e REDIS_ADDR="gvb-redis:6379" gvb-server:ci
           for i in $(seq 15); do
             curl -sf http://127.0.0.1:8765/api/config > /dev/null && break
             sleep 1
@@ -199,8 +201,12 @@ jobs:
       # 发布只在 main 有新提交时做:
       # PR(尤其是 fork 来的)拿不到 packages 写权限, 不加这个条件 PR 一律红。
       # 而且冒烟测试通过之后才推 —— 反过来的话, 测失败时坏镜像已经在仓库里了
+      #
+      # 这里做成可选: 仓库变量 PUBLISH_IMAGES 设为 true 才推。
+      # 每次推送都会往 GHCR 多存一版镜像, 个人账户的免费存储额度不大; 而线上部署不依赖它
+      # (部署流水线自己构建再传服务器)。以后想走「服务器直接从 GHCR 拉镜像」的部署方式, 再打开
       - name: Log in to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -208,7 +214,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push images to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_IMAGES == 'true'
         run: |
           # 镜像名必须全小写, 仓库 owner 带大写字母时 docker push 会直接拒绝
           owner=$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')
