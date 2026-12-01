@@ -50,7 +50,7 @@ describe('网站管理', () => {
     await vi.waitFor(() => expect(api.getConfig).toHaveBeenCalled())
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.vm.form.website_name).toBe('阵、雨的个人博客')
+    expect(wrapper.vm.form.website_name).toBe('DKXaiLBY 的个人博客')
   })
 
   it('拉取配置失败不产生未捕获的 rejection, 表单保持默认值', async () => {
@@ -59,7 +59,7 @@ describe('网站管理', () => {
     await vi.waitFor(() => expect(api.getConfig).toHaveBeenCalled())
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.vm.form.website_name).toBe('阵、雨的个人博客')
+    expect(wrapper.vm.form.website_name).toBe('DKXaiLBY 的个人博客')
   })
 
   it('保存提交当前表单并提示成功', async () => {
