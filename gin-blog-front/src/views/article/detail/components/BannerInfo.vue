@@ -1,4 +1,5 @@
 <script setup>
+import { useMediaQuery } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -6,6 +7,10 @@ import { RouterLink } from 'vue-router'
 const { article } = defineProps({
   article: {},
 })
+
+// 宽屏/窄屏的信息排布不同, 以前两份都渲染再用样式隐藏一份, 页面里就有了两个一级标题。
+// 改成按视口宽度只渲染一份, 整个页面只剩一个 h1。断点与样式里的 lg 保持一致。
+const isWide = useMediaQuery('(min-width: 1024px)')
 
 const wordNum = ref(0) // 字数统计
 const readTime = ref('') // 阅读时间
@@ -32,8 +37,8 @@ function formatDate(date) {
 </script>
 
 <template>
-  <!-- PC 端显示 -->
-  <div class="mx-4 mt-12 hidden text-center text-light lg:block">
+  <!-- 宽屏: 整体居中, 一行排开 -->
+  <div v-if="isWide" class="mx-4 mt-12 text-center text-light">
     <h1 class="text-3xl">
       {{ article.title }}
     </h1>
@@ -56,8 +61,8 @@ function formatDate(date) {
       <span class="i-ic:outline-insert-comment mr-1 text-lg" /> 评论数：{{ article.comment_count }}
     </div>
   </div>
-  <!-- 移动端显示 -->
-  <div class="mx-4 mt-12 block text-left text-light lg:hidden space-y-1.5">
+  <!-- 窄屏: 左对齐, 标签和统计分行 -->
+  <div v-else class="mx-4 mt-12 text-left text-light space-y-1.5">
     <h1 class="text-2xl">
       {{ article.title }}
     </h1>

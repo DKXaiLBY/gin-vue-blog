@@ -251,9 +251,11 @@ const isLike = computed(() => id => userStore.commentLikeSet.includes(id))
       <!-- 评论数量 -->
       <p class="mb-4 mt-7 flex items-center text-xl font-bold">
         <span> {{ commentCount }} 评论 </span>
-        <span
+        <button
           class="i-uiw:reload ml-4 cursor-pointer text-base"
           :class="listLoading ? 'animate-spin' : ''"
+          aria-label="刷新评论"
+          title="刷新评论"
           @click="reloadComments"
         />
       </p>
@@ -264,7 +266,12 @@ const isLike = computed(() => id => userStore.commentLikeSet.includes(id))
         class="my-1 flex scroll-mt-24 rounded-lg p-1 transition-300"
         :class="highlightId === comment.id ? 'bg-primary/8 ring-2 ring-primary/40' : ''"
       >
-        <img :src="convertImgUrl(comment.user?.info?.avatar)" class="h-[40px] w-[40px] duration-400 hover:rotate-360" loading="lazy">
+        <img
+          :alt="`${comment.user?.info?.nickname || '网友'}的头像`"
+          :src="convertImgUrl(comment.user?.info?.avatar)"
+          class="h-[40px] w-[40px] duration-400 hover:rotate-360"
+          loading="lazy"
+        >
         <div class="ml-3 flex flex-1 flex-col">
           <!-- 评论人名称: 根据是否有 website 显示不同效果 -->
           <div>
@@ -287,6 +294,8 @@ const isLike = computed(() => id => userStore.commentLikeSet.includes(id))
               <button
                 class="i-mdi:thumb-up hover-bg-red"
                 :class="isLike(comment.id) ? 'bg-red' : ''"
+                aria-label="点赞这条评论"
+                :aria-pressed="isLike(comment.id) ? 'true' : 'false'"
                 @click="likeComment(comment)"
               />
               <span v-show="comment.like_count"> {{ comment.like_count }} </span>
@@ -304,7 +313,12 @@ const isLike = computed(() => id => userStore.commentLikeSet.includes(id))
             class="mt-2 flex scroll-mt-24 rounded-lg p-1 transition-300"
             :class="highlightId === reply.id ? 'bg-primary/8 ring-2 ring-primary/40' : ''"
           >
-            <img :src="convertImgUrl(reply.user?.info?.avatar)" class="h-[40px] w-[40px] duration-400 hover:rotate-360" loading="lazy">
+            <img
+              :alt="`${reply.user?.info?.nickname || '网友'}的头像`"
+              :src="convertImgUrl(reply.user?.info?.avatar)"
+              class="h-[40px] w-[40px] duration-400 hover:rotate-360"
+              loading="lazy"
+            >
             <div class="ml-2 flex flex-1 flex-col">
               <!-- 回复人名称 -->
               <div>
@@ -327,6 +341,8 @@ const isLike = computed(() => id => userStore.commentLikeSet.includes(id))
                   <button
                     class="i-mdi:thumb-up hover-bg-red"
                     :class="isLike(reply.id) ? 'bg-red' : ''"
+                    aria-label="点赞这条回复"
+                    :aria-pressed="isLike(reply.id) ? 'true' : 'false'"
                     @click="likeComment(reply)"
                   />
                   <span v-show="reply.like_count"> {{ reply.like_count }} </span>

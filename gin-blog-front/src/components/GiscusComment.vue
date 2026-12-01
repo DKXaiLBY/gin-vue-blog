@@ -86,11 +86,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-if="siteConfig.giscus.repo" ref="rootEl" class="mt-8">
-    <h2 class="mb-4 flex items-center gap-1.5 text-lg font-bold">
-      <span class="i-mdi:github" /> Giscus 评论
-    </h2>
+    <!-- 标题不用标题标签: 评论区是正文之后的附属区, 不该和文章章节抢大纲层级 -->
+    <p class="mb-4 flex items-center gap-1.5 text-lg font-bold">
+      <span class="i-mdi:github" /> 来自 GitHub 的评论
+    </p>
     <p class="mb-3 text-xs text-muted">
-      使用 GitHub 账号登录后即可评论
+      这一块和上面的评论框都需要先登录：上面用本站账号，这里用 GitHub 账号。不想注册的话，去留言板给我留一句就行
     </p>
     <!-- 未滚到之前放一个占位, 避免布局跳动 -->
     <div v-if="!mounted" class="h-32 f-c-c rounded-lg bg-surface-soft text-sm text-muted">

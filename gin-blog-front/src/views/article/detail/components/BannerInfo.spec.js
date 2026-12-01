@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 
 import BannerInfo from './BannerInfo.vue'
 
@@ -45,4 +46,34 @@ describe('文章详情横幅', () => {
     expect(() => mountInfo({ content: undefined })).not.toThrow()
     expect(mountInfo({ content: '' }).vm.wordNum).toBe(0)
   })
+
+  // 回归: 以前宽窄两份都渲染、再用样式隐藏一份, 页面里就有了两个一级标题
+  it.each([
+    ['宽屏', true, 'text-center'],
+    ['窄屏', false, 'text-left'],
+  ])('%s只渲染一份标题信息, 整个组件只有一个 h1', async (_, wide, align) => {
+    mockViewport(wide)
+    const wrapper = mountInfo()
+    await nextTick()
+
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    expect(wrapper.get('h1').text()).toBe('第一篇')
+    expect(wrapper.get('h1').element.parentElement.className).toContain(align)
+  })
 })
+
+// 宽窄屏靠 matchMedia 判断, 测试环境没有这个 API, 按需要模拟
+function mockViewport(wide) {
+  window.matchMedia = query => ({
+    matches: wide,
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent() {
+      return false
+    },
+  })
+}
