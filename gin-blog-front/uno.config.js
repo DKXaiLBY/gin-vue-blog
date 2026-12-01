@@ -44,10 +44,11 @@ export default defineConfig({
   // 这样切主题只改根元素 class, 不用给每个类名都写一遍 dark: 变体
   theme: {
     colors: {
-      // 品牌色走 CSS 变量(定义在 styles/index.css), 明暗模式自动切换
-      'primary': 'var(--c-primary)',
+      // 品牌色走 CSS 变量(定义在 styles/index.css), 明暗模式自动切换。
+      // 用 RGB 分量 + <alpha-value>: 这样 bg-primary/10、ring-primary/40 这类带透明度的写法才生效
+      'primary': 'rgb(var(--c-primary-rgb) / <alpha-value>)',
       // 强调色: 置顶标记、hover 高亮等处用, 原来散落在各处硬编码
-      'accent': 'var(--c-accent)',
+      'accent': 'rgb(var(--c-accent-rgb) / <alpha-value>)',
       'surface': 'var(--c-surface)',
       'surface-soft': 'var(--c-surface-soft)',
       'main': 'var(--c-text)',

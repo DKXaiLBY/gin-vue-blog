@@ -141,7 +141,22 @@ export function setupNaiveUnocss() {
  *
  * 命名对齐 uno.config.js: primaryColorHover -> --primary-color-hover;
  * naive 没有 Active 这一档, 用它的 Suppl 顶上。
+ *
+ * 每个色值旁边再多写一份 RGB 分量(--primary-color-rgb: 99 102 241): uno.config.js 里
+ * bg-primary/8 这类带透明度的写法要用它, 色值本身是 hex, 套不进 rgb(... / 透明度)。
+ * 不写的话透明度会被静默丢掉, 仪表盘的柱状图和列表行一悬停就是整块实心色。
  */
+
+// #RRGGBB[AA] => "r g b"; 不是这种写法的值返回 null
+function hexToRgb(value) {
+  if (typeof value !== 'string')
+    return null
+  const match = value.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:[0-9a-f]{2})?$/i)
+  return match
+    ? match.slice(1, 4).map(channel => Number.parseInt(channel, 16)).join(' ')
+    : null
+}
+
 export function setupThemeVars(el = document.documentElement) {
   const common = themes.naiveThemeOverrides?.common ?? {}
   for (const [key, value] of Object.entries(common)) {
@@ -150,5 +165,8 @@ export function setupThemeVars(el = document.documentElement) {
       .toLowerCase()
       .replace(/-suppl$/, '-active')
     el.style.setProperty(`--${name}`, value)
+    const rgb = hexToRgb(value)
+    if (rgb)
+      el.style.setProperty(`--${name}-rgb`, rgb)
   }
 }

@@ -78,6 +78,12 @@ describe('setupThemeVars', () => {
     expect(el.style.getPropertyValue('--success-color')).toBe('#18A058FF')
     expect(el.style.getPropertyValue('--warning-color')).toBe('#F0A020FF')
     expect(el.style.getPropertyValue('--error-color')).toBe('#D03050FF')
+    // RGB 分量给带透明度的写法用(bg-primary/8), 必须和上面的色值对得上
+    expect(el.style.getPropertyValue('--primary-color-rgb')).toBe('99 102 241')
+    expect(el.style.getPropertyValue('--info-color-rgb')).toBe('32 128 240')
+    expect(el.style.getPropertyValue('--success-color-rgb')).toBe('24 160 88')
+    expect(el.style.getPropertyValue('--warning-color-rgb')).toBe('240 160 32')
+    expect(el.style.getPropertyValue('--error-color-rgb')).toBe('208 48 80')
   })
 
   it('驼峰转短横线, naive 的 Suppl 映射成 uno 用的 active', () => {
@@ -89,5 +95,6 @@ describe('setupThemeVars', () => {
     // uno.config.js 里叫 primary_active, naive 里对应的是 primaryColorSuppl
     expect(el.style.getPropertyValue('--primary-color-active')).toBe('#818CF8FF')
     expect(el.style.getPropertyValue('--primary-color-suppl')).toBe('')
+    expect(el.style.getPropertyValue('--primary-color-hover-rgb')).toBe('129 140 248')
   })
 })

@@ -33,6 +33,10 @@
   /* 品牌色唯一出口: UnoCSS 主题与组件样式统一从这里取 */
   --c-primary: #6366f1;
   --c-accent: #ec4899;
+  /* 同一颜色的 RGB 分量: UnoCSS 里带透明度的写法(bg-primary/10、ring-primary/40 等)要用它,
+     直接引用 --c-primary 的话透明度会丢, 淡底色会变成实心 */
+  --c-primary-rgb: 99 102 241;
+  --c-accent-rgb: 236 72 153;
   --c-surface: #ffffff;
   --c-surface-soft: #f1f2f7;
   --c-text: #1a1a2e;
@@ -54,6 +58,8 @@ html.dark {
   color-scheme: dark;
   --c-primary: #818cf8;
   --c-accent: #f472b6;
+  --c-primary-rgb: 129 140 248;
+  --c-accent-rgb: 244 114 182;
   --c-surface: #1c1c2e;
   --c-surface-soft: #26263c;
   --c-text: #d8d8ea;
