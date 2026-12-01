@@ -4,6 +4,15 @@ name: Deploy to Aliyun
 on:
   push:
     branches: [main]
+    # 只有会改变线上内容的文件才触发; 文档、脚本、其他流水线的改动不重建容器
+    paths:
+      - "gin-blog-front/**"
+      - "gin-blog-admin/**"
+      - "gin-blog-server/**"
+      - "deploy/start/**"
+      - "deploy/build/**"
+      - "Dockerfile"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 concurrency:

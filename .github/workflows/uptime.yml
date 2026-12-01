@@ -1,0 +1,48 @@
+name: Uptime check
+
+# 每 30 分钟从 GitHub 的服务器访问一次线上站点(独立于服务器自身, 服务器整个挂掉也能发现)。
+# 每个探测点连续 3 次失败才让这次运行失败, GitHub 会自动给仓库所有者发邮件, 不需要配置推送渠道。
+# 探测目标复用部署流水线的 SERVER_HOST, 换服务器时改同一个地方。
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping production
+    runs-on: ubuntu-latest
+    env:
+      SITE_HOST: ${{ secrets.SERVER_HOST }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 首页
+            path: /
+            expect: "index-"
+          - name: 状态接口
+            path: /api/front/status
+            expect: '"code":0'
+          - name: 项目接口
+            path: /api/front/project/list
+            expect: '"code":0'
+          - name: 后台页面
+            path: /admin/
+            expect: "<html"
+    steps:
+      - name: Check
+        run: |
+          url="http://${SITE_HOST}${{ matrix.path }}"
+          for i in 1 2 3; do
+            body=$(curl -sS -m 20 -w "\n__HTTP__%{http_code}" "$url" 2>/dev/null)
+            code="${body##*__HTTP__}"
+            if [ "$code" = "200" ] && printf '%s' "$body" | grep -q -- "${{ matrix.expect }}"; then
+              echo "OK on attempt $i: ${{ matrix.name }} http=$code"
+              exit 0
+            fi
+            echo "attempt $i failed: ${{ matrix.name }} http=$code"
+            sleep 20
+          done
+          echo "DOWN: ${{ matrix.name }} $url"
+          exit 1
