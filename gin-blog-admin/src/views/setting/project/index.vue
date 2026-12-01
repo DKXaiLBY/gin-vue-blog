@@ -8,6 +8,7 @@ import CrudModal from '@/components/crud/CrudModal.vue'
 import CrudTable from '@/components/crud/CrudTable.vue'
 
 import QueryItem from '@/components/crud/QueryItem.vue'
+import UploadList from '@/components/UploadList.vue'
 import UploadOne from '@/components/UploadOne.vue'
 import { useCRUD } from '@/composables'
 import { convertImgUrl, formatDate, IMG_PLACEHOLDER } from '@/utils'
@@ -230,6 +231,9 @@ const columns = [
             :rows="3"
             placeholder="一句话介绍这个项目"
           />
+        </NFormItem>
+        <NFormItem label="项目截图" path="screenshots">
+          <UploadList v-model:list="modalForm.screenshots" />
         </NFormItem>
         <NFormItem label="展示顺序" path="sort">
           <NInputNumber v-model:value="modalForm.sort" :min="0" class="w-full" />

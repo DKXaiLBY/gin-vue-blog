@@ -3913,6 +3913,13 @@ const docTemplate = `{
                 "repo_url": {
                     "type": "string"
                 },
+                "screenshots": {
+                    "description": "项目截图, 每项 {url, caption}; 没填地址或超出数量上限的项会被丢弃",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ProjectScreenshot"
+                    }
+                },
                 "sort": {
                     "type": "integer"
                 },
@@ -6872,6 +6879,13 @@ const docTemplate = `{
                     "description": "源码地址",
                     "type": "string"
                 },
+                "screenshots": {
+                    "description": "项目截图: 详情弹窗里展示的真实界面图, 没有就是空数组",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ProjectScreenshot"
+                    }
+                },
                 "sort": {
                     "description": "展示顺序, 越小越靠前",
                     "type": "integer"
@@ -6885,6 +6899,17 @@ const docTemplate = `{
                 },
                 "url": {
                     "description": "在线地址",
+                    "type": "string"
+                }
+            }
+        },
+        "model.ProjectScreenshot": {
+            "type": "object",
+            "properties": {
+                "caption": {
+                    "type": "string"
+                },
+                "url": {
                     "type": "string"
                 }
             }

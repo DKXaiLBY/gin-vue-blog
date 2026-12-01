@@ -90,6 +90,11 @@ definitions:
         type: string
       repo_url:
         type: string
+      screenshots:
+        description: 项目截图, 每项 {url, caption}; 没填地址或超出数量上限的项会被丢弃
+        items:
+          $ref: '#/definitions/model.ProjectScreenshot'
+        type: array
       sort:
         type: integer
       tech_stack:
@@ -2063,6 +2068,11 @@ definitions:
       repo_url:
         description: 源码地址
         type: string
+      screenshots:
+        description: '项目截图: 详情弹窗里展示的真实界面图, 没有就是空数组'
+        items:
+          $ref: '#/definitions/model.ProjectScreenshot'
+        type: array
       sort:
         description: 展示顺序, 越小越靠前
         type: integer
@@ -2073,6 +2083,13 @@ definitions:
         type: string
       url:
         description: 在线地址
+        type: string
+    type: object
+  model.ProjectScreenshot:
+    properties:
+      caption:
+        type: string
+      url:
         type: string
     type: object
   model.RecommendArticleVO:

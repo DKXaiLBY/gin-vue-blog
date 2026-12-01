@@ -20,6 +20,8 @@ type AddOrEditProjectReq struct {
 	TechStack string `json:"tech_stack"`
 	Sort      int    `json:"sort"`
 	IsApp     bool   `json:"is_app"`
+	// 项目截图, 每项 {url, caption}; 没填地址或超出数量上限的项会被丢弃
+	Screenshots model.ScreenshotList `json:"screenshots"`
 }
 
 // @Summary 条件查询项目列表
@@ -85,7 +87,7 @@ func (*Project) SaveOrUpdate(c *gin.Context) {
 		return
 	}
 
-	project, err := model.SaveOrUpdateProject(GetDB(c), req.ID, req.Name, req.Cover, req.Url, req.RepoUrl, req.Intro, req.TechStack, req.Sort, req.IsApp)
+	project, err := model.SaveOrUpdateProject(GetDB(c), req.ID, req.Name, req.Cover, req.Url, req.RepoUrl, req.Intro, req.TechStack, req.Sort, req.IsApp, req.Screenshots)
 	if err != nil {
 		ReturnError(c, g.ErrDbOp, err)
 		return

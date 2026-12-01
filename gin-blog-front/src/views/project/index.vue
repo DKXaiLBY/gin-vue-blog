@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 
 import api from '@/api'
+import ULightbox from '@/components/ui/ULightbox.vue'
 import { useTiltSpotlight } from '@/composables/useTiltSpotlight'
 import { convertImgUrl } from '@/utils'
 
@@ -28,6 +29,18 @@ onMounted(async () => {
 const detailP = ref(null)
 function openDetail(p) {
   detailP.value = p
+}
+
+// 截图灯箱: 当前放大显示的截图地址, 空串 = 关闭
+const lightboxSrc = ref('')
+// 灯箱开着时 Esc 只关灯箱, 别把详情弹窗一起关掉
+function onDetailEsc() {
+  if (lightboxSrc.value) {
+    lightboxSrc.value = ''
+  }
+  else {
+    detailP.value = null
+  }
 }
 
 // App 类项目二维码: 桌面访客扫码直达, qrcode 库动态加载不进首屏包
@@ -170,9 +183,13 @@ async function showQR(p) {
         role="dialog" aria-modal="true" :aria-label="`${detailP.name} 项目详情`"
         class="fixed inset-0 z-50 f-c-c bg-black/50 p-4"
         @click.self="detailP = null"
-        @keydown.esc="detailP = null"
+        @keydown.esc="onDetailEsc"
       >
-        <div class="card-view max-h-[86vh] max-w-lg w-full overflow-y-auto">
+        <!-- 有截图的弹窗放宽一些, 截图才看得清 -->
+        <div
+          class="card-view max-h-[86vh] w-full overflow-y-auto"
+          :class="detailP.screenshots?.length ? 'max-w-2xl' : 'max-w-lg'"
+        >
           <img
             :src="convertImgUrl(detailP.cover)"
             :alt="`${detailP.name} 封面`"
@@ -199,6 +216,32 @@ async function showQR(p) {
           <p class="mt-4 text-sm text-muted leading-7">
             {{ detailP.intro }}
           </p>
+          <!-- 项目截图: 真实界面, 点开看大图 -->
+          <section v-if="detailP.screenshots?.length" class="mt-5" aria-label="项目截图">
+            <h3 class="mb-3 text-base font-bold">
+              项目截图
+            </h3>
+            <ul class="grid gap-3 sm:grid-cols-2">
+              <li v-for="(shot, i) in detailP.screenshots" :key="`${shot.url}-${i}`">
+                <button
+                  type="button"
+                  class="group block w-full text-left"
+                  :aria-label="`放大第 ${i + 1} 张截图：${shot.caption || detailP.name}`"
+                  @click="lightboxSrc = convertImgUrl(shot.url)"
+                >
+                  <img
+                    :src="convertImgUrl(shot.url)"
+                    :alt="shot.caption || `${detailP.name} 截图 ${i + 1}`"
+                    loading="lazy"
+                    class="aspect-[16/10] w-full border border-line rounded-lg object-cover transition-300 group-hover:border-primary"
+                  >
+                  <span v-if="shot.caption" class="mt-1.5 block text-xs text-muted leading-5">
+                    {{ shot.caption }}
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </section>
           <div class="mt-5 flex flex-wrap gap-3">
             <a
               v-if="detailP.url"
@@ -231,6 +274,7 @@ async function showQR(p) {
           >
             关闭
           </button>
+          <ULightbox :src="lightboxSrc" @close="lightboxSrc = ''" />
         </div>
       </div>
     </Transition>
