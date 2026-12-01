@@ -5,7 +5,8 @@ name: Uptime check
 # 探测目标复用部署流水线的 SERVER_HOST, 换服务器时改同一个地方。
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # 避开整点和半点: 那是全站定时任务最挤的时刻, 容易被延迟甚至直接丢掉这一轮
+    - cron: "13,43 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -32,12 +33,17 @@ jobs:
             expect: "<html"
     steps:
       - name: Check
+        env:
+          SITE_PATH: ${{ matrix.path }}
+          EXPECT: ${{ matrix.expect }}
         run: |
-          url="http://${SITE_HOST}${{ matrix.path }}"
+          # 期望值一律走环境变量, 不能用 workflow 表达式插值拼进命令: '"code":0' 自带的双引号会让 shell 的引号错配,
+          # 匹配模式变成 code:0, 接口明明返回 200 也判成故障
+          url="http://${SITE_HOST}${SITE_PATH}"
           for i in 1 2 3; do
             body=$(curl -sS -m 20 -w "\n__HTTP__%{http_code}" "$url" 2>/dev/null)
             code="${body##*__HTTP__}"
-            if [ "$code" = "200" ] && printf '%s' "$body" | grep -q -- "${{ matrix.expect }}"; then
+            if [ "$code" = "200" ] && printf '%s' "$body" | grep -qF -- "$EXPECT"; then
               echo "OK on attempt $i: ${{ matrix.name }} http=$code"
               exit 0
             fi
