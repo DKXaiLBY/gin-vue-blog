@@ -45,6 +45,15 @@ function handleUploadFinish({ event }) {
   add({ url: res.data, caption: '' })
 }
 
+// 断网、网关拦截(413/502)、登录过期被拒, 请求本身失败时走的是这里而不是 finish:
+// 不提示的话, 点了上传毫无反应
+function handleUploadError({ event }) {
+  const status = event?.target?.status
+  $message?.error(status
+    ? `截图上传失败（HTTP ${status}），请检查文件大小，或重新登录后再试`
+    : '截图上传失败，请检查网络后重试')
+}
+
 const manualUrl = ref('')
 function addByAddress() {
   const url = manualUrl.value.trim()
@@ -122,6 +131,7 @@ function setCaption(index, caption) {
         multiple
         :show-file-list="false"
         @finish="handleUploadFinish"
+        @error="handleUploadError"
       >
         <NButton size="small">
           上传截图

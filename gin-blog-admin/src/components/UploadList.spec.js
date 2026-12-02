@@ -83,6 +83,17 @@ describe('uploadList', () => {
     expect(window.$message.error).toHaveBeenCalledWith('文件过大')
   })
 
+  // 断网、网关报错、登录过期时请求本身失败, 走的是 error 回调而不是 finish, 以前点了上传毫无反应
+  it('请求本身失败时提示错误, 不入列表', () => {
+    const wrapper = mountList({ list: [] })
+    wrapper.vm.handleUploadError({ event: { target: { status: 413 } } })
+    wrapper.vm.handleUploadError({ event: undefined })
+
+    expect(window.$message.error).toHaveBeenCalledWith(expect.stringContaining('HTTP 413'))
+    expect(window.$message.error).toHaveBeenCalledWith(expect.stringContaining('检查网络'))
+    expect(wrapper.emitted('update:list')).toBeUndefined()
+  })
+
   it('删除、上移下移、改说明都是发出新数组, 不改传入的那份', async () => {
     const original = shots.map(s => ({ ...s }))
     const wrapper = mountList({ list: original })

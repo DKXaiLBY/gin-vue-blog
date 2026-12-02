@@ -1,5 +1,5 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import api from '@/api'
 import ProjectIndex from './index.vue'
@@ -12,6 +12,9 @@ vi.mock('@/api', () => ({
 vi.mock('@/composables/useTiltSpotlight', () => ({
   useTiltSpotlight: () => ({ bindTilt: {} }),
 }))
+
+// 页面在 window 上挂了 Esc 监听, 用例之间必须卸载干净, 不然会串到下一个用例
+enableAutoUnmount(afterEach)
 
 const shots = [
   { url: '/projects/blog/1.jpg', caption: '首页终端' },
@@ -47,6 +50,12 @@ function cardOf(wrapper, project) {
 async function openDetail(wrapper, project) {
   await cardOf(wrapper, project).trigger('click')
   return wrapper.find('[role="dialog"]')
+}
+
+// 还原真实的按键路径: 事件从 body 冒泡到 window, 不经过弹窗那层 div。
+// 以前是直接往弹窗元素上派发, 焦点在弹窗外面时 Esc 其实不生效, 测试却一直是绿的
+function pressEscape() {
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 }
 
 describe('项目页', () => {
@@ -93,6 +102,28 @@ describe('项目页', () => {
     expect(dialog.find('.card-view').classes()).toContain('max-w-lg')
   })
 
+  it('打开详情后直接按 Esc 就能关掉弹窗(焦点还留在卡片上)', async () => {
+    const wrapper = await mountPage([blog])
+    await openDetail(wrapper, blog)
+
+    pressEscape()
+    await flushPromises()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('二维码弹窗同样能被 Esc 关掉', async () => {
+    const wrapper = await mountPage([{ ...blog, is_app: true }])
+    await openDetail(wrapper, blog)
+    await wrapper.find('button:has(.i-mdi\\:qrcode)').trigger('click')
+    expect(wrapper.find('[aria-label$="扫码直达"]').exists()).toBe(true)
+
+    pressEscape()
+    await flushPromises()
+
+    expect(wrapper.find('[aria-label$="扫码直达"]').exists()).toBe(false)
+  })
+
   it('点截图放大, 再按 Esc 一次只关灯箱, 再按一次才关弹窗', async () => {
     const wrapper = await mountPage([{ ...blog, screenshots: shots }])
     const dialog = await openDetail(wrapper, blog)
@@ -102,12 +133,27 @@ describe('项目页', () => {
     const big = document.querySelector('[data-overlay-open="true"] img')
     expect(big?.getAttribute('src')).toBe('/projects/blog/1.jpg')
 
-    await dialog.trigger('keydown', { key: 'Escape' })
+    pressEscape()
     await flushPromises()
     expect(document.querySelector('[data-overlay-open="true"]')).toBeNull()
     expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
 
-    await dialog.trigger('keydown', { key: 'Escape' })
+    pressEscape()
+    await flushPromises()
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('截图加载失败时换成占位块, 并且不能再点开', async () => {
+    const wrapper = await mountPage([{ ...blog, screenshots: shots }])
+    const dialog = await openDetail(wrapper, blog)
+
+    await dialog.findAll('section[aria-label="项目截图"] img')[0].trigger('error')
+
+    const failed = dialog.find('button[aria-label="第 1 张截图加载失败"]')
+    expect(failed.attributes('disabled')).toBeDefined()
+    expect(failed.text()).toContain('图片加载失败')
+    expect(failed.find('img').exists()).toBe(false)
+    // 只影响这一张
+    expect(dialog.find('button[aria-label^="放大第 2 张截图"]').attributes('disabled')).toBeUndefined()
   })
 })

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import api from '@/api'
 import ULightbox from '@/components/ui/ULightbox.vue'
@@ -33,15 +33,15 @@ function openDetail(p) {
 
 // 截图灯箱: 当前放大显示的截图地址, 空串 = 关闭
 const lightboxSrc = ref('')
-// 灯箱开着时 Esc 只关灯箱, 别把详情弹窗一起关掉
-function onDetailEsc() {
-  if (lightboxSrc.value) {
-    lightboxSrc.value = ''
-  }
-  else {
-    detailP.value = null
-  }
+
+// 加载失败的截图记下序号: 缩略图换成占位块, 也不再能点开(点开还是破图)。换一个项目就清空
+const failedShots = ref(new Set())
+function onShotError(i) {
+  failedShots.value = new Set(failedShots.value).add(i)
 }
+watch(detailP, () => {
+  failedShots.value = new Set()
+})
 
 // App 类项目二维码: 桌面访客扫码直达, qrcode 库动态加载不进首屏包
 const qrShow = ref(false)
@@ -76,6 +76,29 @@ async function showQR(p) {
     qrLoading.value = false
   }
 }
+
+// 弹窗的 Esc 统一在 window 的捕获阶段监听。
+// 不能绑在弹窗元素上: keydown 只从当前焦点元素往上冒, 点卡片打开弹窗后焦点还留在卡片上,
+// 按 Esc 时事件根本不经过弹窗那层 div, 要先点过弹窗里的按钮才关得掉。
+// 用捕获阶段是为了排在灯箱自己的监听前面: 灯箱开着时这一次 Esc 只关灯箱, 并拦住不再往下传
+function onGlobalKeydown(e) {
+  if (e.key !== 'Escape') {
+    return
+  }
+  if (lightboxSrc.value) {
+    lightboxSrc.value = ''
+    e.stopPropagation()
+  }
+  else if (qrShow.value) {
+    qrShow.value = false
+  }
+  else if (detailP.value) {
+    detailP.value = null
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onGlobalKeydown, true))
+onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, true))
 </script>
 
 <template>
@@ -183,7 +206,6 @@ async function showQR(p) {
         role="dialog" aria-modal="true" :aria-label="`${detailP.name} 项目详情`"
         class="fixed inset-0 z-50 f-c-c bg-black/50 p-4"
         @click.self="detailP = null"
-        @keydown.esc="onDetailEsc"
       >
         <!-- 有截图的弹窗放宽一些, 截图才看得清 -->
         <div
@@ -226,15 +248,25 @@ async function showQR(p) {
                 <button
                   type="button"
                   class="group block w-full text-left"
-                  :aria-label="`放大第 ${i + 1} 张截图：${shot.caption || detailP.name}`"
+                  :disabled="failedShots.has(i)"
+                  :aria-label="failedShots.has(i) ? `第 ${i + 1} 张截图加载失败` : `放大第 ${i + 1} 张截图：${shot.caption || detailP.name}`"
                   @click="lightboxSrc = convertImgUrl(shot.url)"
                 >
                   <img
+                    v-if="!failedShots.has(i)"
                     :src="convertImgUrl(shot.url)"
                     :alt="shot.caption || `${detailP.name} 截图 ${i + 1}`"
                     loading="lazy"
                     class="aspect-[16/10] w-full border border-line rounded-lg object-cover transition-300 group-hover:border-primary"
+                    @error="onShotError(i)"
                   >
+                  <span
+                    v-else
+                    class="aspect-[16/10] w-full f-c-c border border-line rounded-lg bg-surface-soft text-xs text-muted"
+                    aria-hidden="true"
+                  >
+                    图片加载失败
+                  </span>
                   <span v-if="shot.caption" class="mt-1.5 block text-xs text-muted leading-5">
                     {{ shot.caption }}
                   </span>
@@ -286,7 +318,6 @@ async function showQR(p) {
         role="dialog" aria-modal="true" :aria-label="`${qrProject?.name ?? ''}扫码直达`"
         class="fixed inset-0 z-50 f-c-c bg-black/50"
         @click.self="qrShow = false"
-        @keydown.esc="qrShow = false"
       >
         <div class="card-view w-72 p-6 text-center">
           <p class="mb-1 text-lg font-bold">
