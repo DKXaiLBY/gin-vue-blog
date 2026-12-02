@@ -1,9 +1,9 @@
 > 发布信息（后台填表用，不属于正文）
 > 标题：1.6G 内存的服务器，跑着四个容器
 > 摘要：阿里云最低配 ECS 上的 Docker 部署实录，GHCR 连不上就自己当快递员，MySQL 健康检查要用 TCP 去戳，备份演练差点覆盖正式库。附两次真实事故复盘。
-> 分类建议：部署运维
-> 标签建议：Docker、docker-compose、阿里云、MySQL
-> 封面建议：服务器上 docker compose ps 的终端截图
+> 分类：后端（线上已有）
+> 标签：Golang、工程化（线上已有）；想更具体可以在后台新建 Docker
+> 封面：/covers/blog.svg（现成的设计封面，上面正好印着 docker x4 containers）
 
 # 1.6G 内存的服务器，跑着四个容器
 
