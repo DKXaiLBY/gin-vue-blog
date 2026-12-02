@@ -17,7 +17,7 @@
 
 1、eslint --fix 之后，测试全军覆没。
 
-有次跑完 eslint --fix，整个 Vitest 套件直接爆炸，报错指向一张 PNG 图片，说 file:///xxx.png 不是合法模块。我第一反应是测试配置坏了，查了半天 vitest。真相是 vue/no-useless-v-bind 这条规则「好心」把模板里的 :src="'/img/x.png'" 字面量绑定改回了静态 src，而 Vue 编译器会把静态资源 src 编译成模块导入，图片在测试环境当然没法当模块解析。
+有次跑完 eslint --fix，整个 Vitest 套件直接爆炸，报错指向一张 PNG 图片，说 file:///xxx.png 不是合法模块。我第一反应是测试配置坏了，查了半天 vitest。真相是 vue/no-useless-v-bind 这条规则「好心」把模板里的 `:src="'/img/x.png'"` 字面量绑定改回了静态 src，而 Vue 编译器会把静态资源 src 编译成模块导入，图片在测试环境当然没法当模块解析。
 
 好心办坏事。
 
