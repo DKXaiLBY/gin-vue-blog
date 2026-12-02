@@ -27,7 +27,6 @@ const PAGES = [
   { label: '分类', icon: 'i-ep:folder-opened', to: '/categories' },
   { label: '标签', icon: 'i-ep:price-tag', to: '/tags' },
   { label: '说说', icon: 'i-ep:chat-dot-round', to: '/talks' },
-  { label: '相册', icon: 'i-ep:picture', to: '/albums' },
   { label: '项目展示', icon: 'i-mdi:rocket-launch', to: '/projects' },
   { label: '我的简历', icon: 'i-ep:document', to: '/resume' },
   { label: '我的历程', icon: 'i-ep:guide', to: '/timeline' },
